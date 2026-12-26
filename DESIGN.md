@@ -10,6 +10,8 @@ The floating header is constrained to 1152px. The hero combines typography and a
 
 Sponsor sections, popups, links and production image files are removed. API and WebSocket configuration remains unchanged.
 
-Motion includes short entry fades, button lift/compression, slow decorative floating shapes, a console that straightens on focus, and two clay loading blocks. Decorative motion pauses offscreen and on hidden pages; mobile blur/shadows are lighter. Keyboard focus stays visible. Reduced-motion preferences disable movement. Copy feedback uses a polite live region, including a manual-copy message if clipboard permission fails.
+Motion includes short entry fades, button lift/compression, a console that straightens on focus, and two clay loading blocks. The decorative clay shapes sit still: an infinite float loop cannot be paused, so it was removed and the shapes keep their sculpted tilt instead. Mobile blur/shadows are lighter. Keyboard focus stays visible. Reduced-motion preferences disable movement. Copy feedback uses a polite live region, including a manual-copy message if clipboard permission fails.
+
+Accessibility pass: light-mode muted text moved from #68708b to #5f6880 so it clears 4.5:1 on both the porcelain background and the tertiary surface (measured 4.88:1 and 4.66:1). Console meta text moved from 8-10px to 11-12px, tabs and icon buttons now meet the 44px tap target, and the hero gained a tablet state at 980px instead of jumping straight from desktop to phone. The inline theme fallback in index.html uses the same tokens as clay.css, so the first paint no longer flashes a different palette.
 
 Styles live in src/clay.css; the hero and back-to-top control live in src/clay.js. Monitor/chart code loads on demand from src/monitor.js; production JS/CSS are minified. Historical screenshots under reference/ document the previous design. DOM tests do not establish pixel accuracy, canvas rendering or animation smoothness.

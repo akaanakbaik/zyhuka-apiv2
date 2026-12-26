@@ -1,4 +1,4 @@
-/* Zyhuka Soft Studio — tactile surfaces, quiet texture, responsive motion. */
+/* Zyhuka Soft Studio: tactile surfaces, quiet texture, responsive motion. */
 html:root {
   --bg-primary: #1f2332;
   --bg-secondary: #2a3043;
@@ -26,7 +26,7 @@ html.light {
   --border-color: #d7dcec;
   --text-primary: #30334c;
   --text-secondary: #565c77;
-  --text-muted: #68708b;
+  --text-muted: #5f6880;
   --clay-accent: #7254c9;
   --clay-accent-ink: #fff;
   --clay-mint: #2d7b65;
@@ -49,13 +49,21 @@ body {
   font-family: "Satoshi", sans-serif;
 }
 main [class~="text-[9px]"] {
-  font-size: 10px;
+  font-size: 11px;
 }
 main [class~="text-[10px]"] {
-  font-size: 11px;
+  font-size: 12px;
 }
 .clay-hero-copy {
   animation: clay-enter 0.6s both;
+}
+.clay-menu {
+  transition-property: transform, visibility;
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+.clay-menu.is-closed {
+  visibility: hidden;
 }
 body::before {
   content: "";
@@ -111,12 +119,44 @@ input::placeholder {
   color: var(--text-muted) !important;
   opacity: 1;
 }
+.clay-file-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px !important;
+  background: var(--bg-primary) !important;
+  box-shadow: var(--clay-inset);
+  color: var(--text-secondary) !important;
+  font: 500 11px/1.4 "JetBrains Mono", monospace;
+}
+.clay-file-input::file-selector-button {
+  margin-right: 12px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: 700 10px/1 "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: var(--clay-small);
+  transition: border-color 0.24s, transform 0.24s;
+}
+.clay-file-input::file-selector-button:hover {
+  border-color: var(--clay-accent);
+}
+.clay-file-input::file-selector-button:active {
+  transform: translateY(1px) scale(0.98);
+}
 button[aria-label*="mode"],
 button[aria-label*="menu"] {
   border-radius: 13px;
   box-shadow: var(--clay-small);
-  min-width: 38px;
-  min-height: 38px;
+  min-width: 44px;
+  min-height: 44px;
   background: var(--bg-secondary);
 }
 nav.fixed {
@@ -133,6 +173,16 @@ nav.fixed {
 nav.fixed > div {
   padding-inline: 24px;
   height: 72px;
+}
+nav.fixed :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+footer :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 nav.fixed button:first-child {
   letter-spacing: -0.02em;
@@ -324,10 +374,19 @@ footer {
   background: var(--bg-secondary) !important;
   box-shadow: var(--clay-shadow);
 }
+a[class~="bg-[#2563EB]"] {
+  background: var(--clay-accent) !important;
+  color: var(--clay-accent-ink) !important;
+  border-color: transparent !important;
+  border-radius: 18px;
+}
+.clay-menu [class~="bg-[#2563EB]"] {
+  background: var(--clay-accent);
+}
 footer a[class~="w-8"] {
   border-radius: 12px;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   box-shadow: var(--clay-small);
 }
 footer [class~="w-2"] {
@@ -396,9 +455,9 @@ footer [class~="w-2"] {
   gap: 9px;
   align-items: center;
   font:
-    500 9px "JetBrains Mono",
+    500 11px "JetBrains Mono",
     monospace;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   padding: 10px 14px;
   border-radius: 40px;
   box-shadow: var(--clay-small);
@@ -458,16 +517,19 @@ footer [class~="w-2"] {
   color: var(--text-primary);
   background: var(--bg-secondary);
 }
-.clay-actions button span {
-  font-size: 19px;
-}
 .clay-benefits {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 16px;
   margin-top: 28px;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 12px;
+}
+.clay-benefits > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .clay-studio {
   position: relative;
@@ -493,7 +555,7 @@ footer [class~="w-2"] {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-muted);
   margin-bottom: 26px;
   letter-spacing: 0.04em;
@@ -512,11 +574,11 @@ footer [class~="w-2"] {
   background: var(--bg-primary);
   box-shadow: var(--clay-inset);
   font:
-    11px "JetBrains Mono",
+    12px "JetBrains Mono",
     monospace;
 }
 .clay-method {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   padding: 5px 8px;
   border-radius: 7px;
@@ -525,13 +587,17 @@ footer [class~="w-2"] {
 }
 .clay-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
+  row-gap: 8px;
   margin: 20px 0 10px;
 }
 .clay-tabs button {
-  border-radius: 9px;
-  padding: 8px 10px;
-  font-size: 10px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 12px;
   color: var(--text-muted);
 }
 .clay-tabs button[aria-pressed="true"] {
@@ -544,7 +610,7 @@ footer [class~="w-2"] {
 }
 .clay-code {
   font:
-    10px/2 "JetBrains Mono",
+    12px/1.9 "JetBrains Mono",
     monospace;
   color: var(--clay-accent);
   background: var(--bg-primary);
@@ -560,9 +626,10 @@ footer [class~="w-2"] {
 }
 .clay-console-bottom {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  font-size: 8px;
+  font-size: 11px;
   color: var(--text-muted);
   margin-top: 20px;
 }
@@ -581,7 +648,6 @@ footer [class~="w-2"] {
     inset 3px 3px 6px #ffffff70,
     inset -4px -4px 7px #43345622;
   z-index: 3;
-  animation: clay-float 7s ease-in-out infinite;
 }
 .clay-float-code {
   top: -8px;
@@ -628,7 +694,7 @@ footer [class~="w-2"] {
 }
 .clay-studio-note {
   text-align: right;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   margin: 30px 20px 0 0;
 }
@@ -664,15 +730,6 @@ footer [class~="w-2"] {
     translate: 0 0;
   }
 }
-@keyframes clay-float {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -10px;
-  }
-}
 @keyframes clay-loading {
   from {
     translate: 0 -6px;
@@ -690,6 +747,21 @@ footer [class~="w-2"] {
   }
   footer a:hover {
     transform: translateY(-3px);
+  }
+}
+@media (max-width: 980px) {
+  .clay-hero {
+    padding: 148px 28px 64px;
+    min-height: auto;
+  }
+  .clay-hero-grid {
+    gap: 40px;
+  }
+  .clay-hero h1 {
+    font-size: clamp(40px, 6.4vw, 56px);
+  }
+  .clay-studio {
+    padding: 28px 0;
   }
 }
 @media (max-width: 900px) {
@@ -767,9 +839,6 @@ footer [class~="w-2"] {
     margin: 0 12px 12px;
     border-radius: 24px;
   }
-  .clay-console-bottom {
-    font-size: 7px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -794,9 +863,6 @@ section[aria-label="Why choose us"],
 section[aria-label="Frequently asked questions"] {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
-}
-.clay-hero[data-motion="paused"] .clay-float {
-  animation-play-state: paused;
 }
 nav.fixed button[aria-current="page"] {
   color: var(--clay-accent);
@@ -848,5 +914,174 @@ main [class~='font-head'][class~='text-3xl'] { font-variant-numeric: tabular-num
   .clay-back-top {
     right: 18px;
     bottom: 18px;
+  }
+}
+
+/* Web log: diagnostic overlay, opt-in and off by default. */
+.zlog-toggle {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 60;
+  min-height: 40px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 12px;
+  box-shadow: var(--clay-small);
+}
+.zlog-toggle[aria-expanded="true"] {
+  color: var(--clay-accent);
+  border-color: var(--clay-accent);
+}
+.zlog {
+  position: fixed;
+  left: 16px;
+  bottom: 66px;
+  z-index: 61;
+  width: min(370px, calc(100vw - 32px));
+  max-height: min(52vh, 430px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  box-shadow: var(--clay-shadow);
+  overflow: hidden;
+}
+.zlog[hidden] {
+  display: none;
+}
+.zlog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+}
+.zlog-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.zlog-head strong {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.zlog-counts {
+  font:
+    10px "JetBrains Mono",
+    monospace;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.zlog-counts[data-state="err"] {
+  color: #a33148;
+}
+.zlog-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+.zlog-actions button {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.zlog-actions button:hover {
+  color: var(--text-primary);
+}
+.zlog-list {
+  flex: 1;
+  margin: 0;
+  padding: 6px 10px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font:
+    11px/1.7 "JetBrains Mono",
+    monospace;
+}
+.zlog-row {
+  display: grid;
+  grid-template-columns: 54px 46px minmax(0, 1fr) 44px;
+  gap: 6px;
+  align-items: baseline;
+  padding: 3px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border-color) 45%, transparent);
+}
+.zlog-row:last-child {
+  border-bottom: 0;
+}
+.zlog-time,
+.zlog-ms {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.zlog-ms {
+  text-align: right;
+}
+.zlog-chip {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.zlog-name {
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.zlog-row.is-err .zlog-chip,
+.zlog-row.is-err .zlog-name {
+  color: #a33148;
+}
+.zlog-row.is-warn .zlog-name {
+  color: #7a5212;
+}
+.zlog-foot {
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-color);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+html:root .zlog-counts[data-state="err"],
+html:root .zlog-row.is-err .zlog-chip,
+html:root .zlog-row.is-err .zlog-name {
+  color: #ffb3c1;
+}
+html:root .zlog-row.is-warn .zlog-name {
+  color: #ecc98a;
+}
+html.light .zlog-counts[data-state="err"],
+html.light .zlog-row.is-err .zlog-chip,
+html.light .zlog-row.is-err .zlog-name {
+  color: #a33148;
+}
+html.light .zlog-row.is-warn .zlog-name {
+  color: #7a5212;
+}
+@media (max-width: 700px) {
+  .zlog {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: 62px;
+    max-height: 46vh;
+  }
+  .zlog-toggle {
+    left: 12px;
+    bottom: 12px;
   }
 }

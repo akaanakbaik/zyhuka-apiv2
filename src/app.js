@@ -1,3 +1,4 @@
+import "./devlog.js";
 import { ClayHero, BackToTop } from "./clay.js";
 import { loadCatalog } from "./services.js";
 var K2 = Object.defineProperty;
@@ -12271,7 +12272,10 @@ const g1 = ({ isOpen: n, toggleMenu: t, setPage: i }) => {
       (i(o), t());
     };
     return b.jsxs("div", {
-      className: `fixed inset-0 z-[60] bg-[var(--bg-primary)] text-[var(--text-primary)] transform ${n ? "translate-x-0" : "translate-x-full"} flex flex-col overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)]`,
+      className: `clay-menu fixed inset-0 z-[60] bg-[var(--bg-primary)] text-[var(--text-primary)] transform ${n ? "translate-x-0" : "translate-x-full is-closed"} flex flex-col overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.77,0,0.175,1)]`,
+      role: "dialog",
+      "aria-label": "Menu navigasi",
+      "aria-hidden": !n,
       children: [
         b.jsxs("div", {
           className:
@@ -12618,20 +12622,20 @@ const g1 = ({ isOpen: n, toggleMenu: t, setPage: i }) => {
   x1 = () => {
     const n = [
       {
-        title: "Zero Cost",
-        desc: "Tidak ada biaya tersembunyi. Proyek komunitas developer Indonesia gratis selamanya.",
+        title: "Tanpa biaya",
+        desc: "Tidak ada langganan dan tidak ada paywall. Katalog, playground, dan monitor terbuka untuk siapa saja.",
       },
       {
-        title: "No Auth",
-        desc: "Langsung tembak endpoint, dapatkan data. Tanpa registrasi, tanpa API key.",
+        title: "Tanpa API key",
+        desc: "Buka endpoint, kirim request, lihat respons. Tidak ada registrasi yang menghalangi.",
       },
       {
-        title: "Global Network",
-        desc: "Infrastruktur edge-cached dengan failover otomatis untuk latency minimal.",
+        title: "Katalog terbuka",
+        desc: "Seluruh endpoint terdokumentasi dalam satu katalog OpenAPI yang bisa dicari per kategori.",
       },
       {
-        title: "99.9% Uptime",
-        desc: "Monitoring real-time 24/7 dengan node redundancy di multiple lokasi.",
+        title: "Monitor langsung",
+        desc: "Grafik dan tabel request mengalir dari WebSocket layanan, bukan data contoh.",
       },
     ];
     return b.jsx("section", {
@@ -12662,13 +12666,13 @@ const g1 = ({ isOpen: n, toggleMenu: t, setPage: i }) => {
                   className:
                     "text-sm text-[var(--text-secondary)] font-body leading-relaxed mb-4",
                   children:
-                    "Birokrasi API menghambat inovasi. Kunci API, limitasi harian, dan paywall adalah musuh kreativitas developer.",
+                    "API key, batas harian, dan paywall sering menghalangi developer mencoba ide baru.",
                 }),
                 b.jsx("p", {
                   className:
                     "text-sm text-[var(--text-primary)]/70 font-body leading-relaxed",
                   children:
-                    "Kami menghadirkan infrastruktur publik yang tangguh, anonim, dan sepenuhnya terbuka untuk siapa saja.",
+                    "Situs ini menyediakan katalog, playground, dan monitor untuk layanan API publik, tanpa akun dan tanpa key.",
                 }),
               ],
             }),
@@ -12718,13 +12722,13 @@ const g1 = ({ isOpen: n, toggleMenu: t, setPage: i }) => {
       i = [
         {
           q: "Benar-benar gratis?",
-          tag: "Confirmed",
-          a: "Tidak ada biaya tersembunyi. Proyek ini didedikasikan untuk komunitas developer Indonesia. Personal, open source, maupun komersial - semuanya gratis.",
+          tag: "Gratis",
+          a: "Tidak ada biaya tersembunyi. Proyek ini dibuat untuk komunitas developer Indonesia dan bisa dipakai untuk proyek pribadi maupun komersial.",
         },
         {
           q: "Butuh API Key?",
-          tag: "Status: Disabled",
-          a: "Tidak perlu. Langsung tembak endpoint, dapatkan data. Kami percaya API key hanya menghambat inovasi developer.",
+          tag: "Tanpa key",
+          a: "Tidak perlu. Langsung tembak endpoint, dapatkan data. API key hanya menambah langkah sebelum request pertama.",
         },
         {
           q: "Cara pakai?",
@@ -12733,13 +12737,13 @@ const g1 = ({ isOpen: n, toggleMenu: t, setPage: i }) => {
         },
         {
           q: "Ada batasan request?",
-          tag: "Fair Use",
-          a: "Tidak ada batasan ketat. Rate limiting berbasis IP diterapkan untuk mencegah penyalahgunaan DDoS atau spam.",
+          tag: "Fair use",
+          a: "Situs ini tidak menetapkan batas harian. Layanan API dapat menerapkan rate limit berbasis IP untuk mencegah penyalahgunaan.",
         },
         {
           q: "API nya amankah?",
-          tag: "TLS 1.3",
-          a: "Semua komunikasi dienkripsi SSL/TLS. Tidak ada log, tidak ada tracking, tidak ada pengumpulan data pribadi.",
+          tag: "HTTPS",
+          a: "Request dari browser dikirim lewat HTTPS ke layanan API. Situs ini tidak menyimpan riwayat request dan tidak memasang analitik pihak ketiga.",
         },
       ];
     return b.jsx("section", {
@@ -12863,7 +12867,9 @@ const hb = () =>
     var ft, kt;
     const a = Object.keys(t).filter((Q) => Q === "get" || Q === "post"),
       [o, r] = at.useState(!1),
-      [u, d] = at.useState(a[0]),
+      [u, d] = at.useState(
+        t.post && t.post["x-input-file"] ? "post" : a[0],
+      ),
       [h, g] = at.useState({}),
       [p, y] = at.useState(null),
       [v, _] = at.useState({}),
@@ -12874,6 +12880,7 @@ const hb = () =>
       [P, X] = at.useState("0 B"),
       [G, W] = at.useState("CURL"),
       [lt, it] = at.useState(!1),
+      [fileError, setFileError] = at.useState(""),
       $ = t[u],
       Vt = (Q) => {
         if (!(Q != null && Q.requestBody)) return {};
@@ -12897,32 +12904,128 @@ const hb = () =>
         ft.content["multipart/form-data"]
       );
     at.useEffect(() => {
-      const Q = {};
+      const Q = {},
+        sample = ($ == null ? void 0 : $["x-sample"]) || {},
+        fill = (mt) => (Array.isArray(mt) ? mt.join(", ") : mt);
       if (u === "get" && $ != null && $.parameters)
         $.parameters.forEach((J) => {
           var mt;
           J.example !== void 0
-            ? (Q[J.name] = J.example)
+            ? (Q[J.name] = fill(J.example))
             : J.schema.example !== void 0
-              ? (Q[J.name] = J.schema.example)
+              ? (Q[J.name] = fill(J.schema.example))
               : ((mt = J.schema) == null ? void 0 : mt.default) !== void 0 &&
-                (Q[J.name] = J.schema.default);
+                (Q[J.name] = fill(J.schema.default));
         });
       else if (u === "post") {
         const J = Vt($);
         Object.entries(J).forEach(([mt, vt]) => {
           vt.example !== void 0
-            ? (Q[mt] = vt.example)
-            : vt.default !== void 0 && (Q[mt] = vt.default);
+            ? (Q[mt] = fill(vt.example))
+            : vt.default !== void 0 && (Q[mt] = fill(vt.default));
         });
       }
-      (g(Q), y(null), U(null), _({}), it(!1), W("CURL"));
+      if (Q.input === void 0 && sample.input) Q.input = sample.input;
+      if (Q.args === void 0 && sample.args && sample.args.length) Q.args = sample.args.join(", ");
+      (g(Q), y(null), U(null), _({}), it(!1), setFileError(""), W("CURL"));
+      let cancelled = false;
+      if (u === "post" && sample.file) {
+        const J = sample.file;
+        fetch(new URL(J.url, window.location.origin))
+          .then((mt) => {
+            if (!mt.ok) throw new Error(`HTTP ${mt.status}`);
+            return mt.blob();
+          })
+          .then(
+            (mt) =>
+              new Promise((vt, _e) => {
+                const Re = new FileReader();
+                (Re.addEventListener("error", () => _e(Re.error)),
+                  Re.addEventListener("load", () =>
+                    vt(String(Re.result || "").replace(/^data:[^;]*;base64,/, "")),
+                  ),
+                  Re.readAsDataURL(mt));
+              }),
+          )
+          .then((mt) => {
+            !cancelled &&
+              mt &&
+              g((vt) => ({ ...vt, file: { name: J.name, data: mt } }));
+          })
+          .catch(() => {
+            !cancelled &&
+              setFileError(
+                "Contoh file otomatis gagal dimuat. Pilih file secara manual.",
+              );
+          });
+      }
+      return () => {
+        cancelled = !0;
+      };
     }, [u, $]);
+    at.useEffect(() => {
+      if (u !== "post") return;
+      let Q,
+        J = !1;
+      const mt = () => {
+        if (J) return;
+        const vt = document.getElementById(`snippet-file-${n}`);
+        if (!vt) return void (Q = setTimeout(mt, 50));
+        if (!(h.file && h.file.data)) return void (vt.value = "");
+        try {
+          const _e = atob(h.file.data),
+            Re = new Uint8Array(_e.length);
+          for (let Qt = 0; Qt < _e.length; Qt += 1) Re[Qt] = _e.charCodeAt(Qt);
+          const Qt = new File([Re], h.file.name),
+            Jt = new DataTransfer();
+          (Jt.items.add(Qt), (vt.files = Jt.files));
+        } catch {}
+      };
+      return (
+        mt(),
+        () => {
+          ((J = !0), clearTimeout(Q));
+        }
+      );
+    }, [h.file, u, n]);
     const ut = (Q, J) => {
         g((mt) => ({ ...mt, [Q]: J }));
       },
       D = (Q, J) => {
         g((mt) => ({ ...mt, [Q]: J }));
+      },
+      SetFile = (Q, J) => {
+        setFileError("");
+        if (!J) return ut(Q, null);
+        if (J.size > 5 * 1024 * 1024)
+          return setFileError(
+            `${J.name} berukuran ${(J.size / 1024 / 1024).toFixed(1)} MB, melebihi batas 5 MB.`,
+          );
+        const mt = new FileReader();
+        (mt.addEventListener("error", () =>
+          setFileError(`Gagal membaca ${J.name}. Coba file lain.`),
+        ),
+          mt.addEventListener("load", () => {
+            const vt = String(mt.result || "").replace(
+              /^data:[^;]*;base64,/,
+              "",
+            );
+            vt
+              ? ut(Q, { name: J.name, data: vt })
+              : setFileError(`${J.name} tidak berisi data yang bisa dibaca.`);
+          }),
+          mt.readAsDataURL(J));
+      },
+      Rt = () => {
+        const Q = { ...h };
+        return (
+          typeof Q.args === "string" &&
+            (Q.args = Q.args
+              .split(",")
+              .map((J) => J.trim())
+              .filter(Boolean)),
+          Q
+        );
       },
       F = () => {
         let Q = `${i}${n}`,
@@ -12947,9 +13050,22 @@ const hb = () =>
               })
             : ((J += ` \\
  -H "Content-Type: application/json"`),
-              Object.keys(h).length > 0 &&
-                (J += ` \\
- -d '${JSON.stringify(h)}'`));
+              (() => {
+                const mt = Rt();
+                Object.keys(mt).length > 0 &&
+                  (J += ` \\
+ -d '${JSON.stringify(
+                   mt.file && mt.file.data
+                     ? {
+                         ...mt,
+                         file: {
+                           name: mt.file.name,
+                           data: `<base64 ${Math.ceil((mt.file.data.length * 3) / 4 / 1024)} KB>`,
+                         },
+                       }
+                     : mt,
+                 )}'`);
+              })());
         return J;
       },
       I = async () => {
@@ -12973,7 +13089,7 @@ const hb = () =>
               (mt.body = Kt));
           } else
             ((mt.headers = { "Content-Type": "application/json" }),
-              (mt.body = JSON.stringify(h)));
+              (mt.body = JSON.stringify(Rt())));
           const vt = await fetch(J, mt),
             _e = performance.now();
           (R(Math.round(_e - Q)), U(vt.status));
@@ -13293,15 +13409,90 @@ const hb = () =>
                                 ),
                             )),
                       u === "post" &&
-                        Object.entries(Xt).map(([Q, J]) => {
-                          var mt;
-                          return pt(
-                            Q,
-                            J,
-                            (mt = $ == null ? void 0 : $.requestBody) == null
-                              ? void 0
-                              : mt.required,
-                          );
+                        Object.entries(Xt)
+                          .filter(([Q]) => Q !== "file")
+                          .map(([Q, J]) => {
+                            var mt;
+                            return pt(
+                              Q,
+                              J,
+                              (mt = $ == null ? void 0 : $.requestBody) == null
+                                ? void 0
+                                : mt.required,
+                            );
+                          }),
+                      u === "post" &&
+                        $["x-input-file"] &&
+                        b.jsxs("div", {
+                          className: "flex flex-col md:col-span-2 lg:col-span-3",
+                          children: [
+                            b.jsxs("label", {
+                              htmlFor: `snippet-file-${n}`,
+                              className:
+                                "font-mono text-[9px] text-[var(--text-muted)] uppercase tracking-widest font-bold mb-1",
+                              children: [
+                                "FILE",
+                                " ",
+                                b.jsx("span", {
+                                  className:
+                                    "normal-case tracking-normal font-body text-[var(--text-secondary)]",
+                                  children:
+                                    "(gambar, audio, atau video; maks 5 MB)",
+                                }),
+                              ],
+                            }),
+                            b.jsx("input", {
+                              id: `snippet-file-${n}`,
+                              type: "file",
+                              className: "clay-file-input",
+                              "aria-describedby": `snippet-file-note-${n}`,
+                              onChange: (Q) => {
+                                var J;
+                                SetFile(
+                                  "file",
+                                  ((J = Q.target.files) == null
+                                    ? void 0
+                                    : J[0]) || null,
+                                );
+                              },
+                            }),
+                            b.jsx("p", {
+                              id: `snippet-file-note-${n}`,
+                              className:
+                                "mt-1.5 text-[10px] font-body text-[var(--text-secondary)]",
+                              children: h.file
+                                ? `Terpasang ${h.file.name} (${Math.ceil((h.file.data.length * 3) / 4 / 1024)} KB base64). File diteruskan ke snippet dan tidak ditampilkan di respons.`
+                                : "File opsional. Dipakai hanya jika snippet membaca file lokal; tanpa file, endpoint yang membutuhkannya menjawab INPUT_FILE_REQUIRED.",
+                            }),
+                            fileError &&
+                              b.jsx("p", {
+                                role: "alert",
+                                className:
+                                  "mt-1.5 text-[10px] font-mono text-red-500",
+                                children: fileError,
+                              }),
+                          ],
+                        }),
+                      u === "get" &&
+                        $["x-input-file"] &&
+                        b.jsxs("div", {
+                          className:
+                            "flex flex-col gap-3 md:col-span-2 lg:col-span-3 border border-[var(--border-color)] bg-zyhuka-card p-3",
+                          children: [
+                            b.jsx("p", {
+                              className:
+                                "text-[11px] font-body text-[var(--text-secondary)]",
+                              children:
+                                "Endpoint ini membaca file lokal, sedangkan GET tidak bisa mengirim file. Jalankan lewat POST.",
+                            }),
+                            b.jsx("button", {
+                              type: "button",
+                              onClick: () => d("post"),
+                              className:
+                                "self-start min-h-11 px-4 border border-zyhuka-border text-[10px] font-bold uppercase tracking-widest text-[var(--text-primary)] hover:border-zyhuka-red transition-colors",
+                              children: "Gunakan POST",
+                            }),
+                          ],
                         }),
                     ],
                   }),
@@ -13325,7 +13516,7 @@ const hb = () =>
                   }),
                   b.jsx("button", {
                     onClick: () => {
-                      (y(null), U(null), g({}));
+                      (y(null), U(null), g({}), setFileError(""));
                     },
                     className:
                       "px-6 border border-[var(--border-color)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--text-secondary)] text-[10px] font-bold uppercase tracking-widest transition-all",
@@ -13483,7 +13674,8 @@ const hb = () =>
     const [n, t] = at.useState(null),
       [i, a] = at.useState(""),
       [o, r] = at.useState(!0),
-      [u, d] = at.useState(!1);
+      [u, d] = at.useState(!1),
+      [expandedGroups, setExpandedGroups] = at.useState({});
     at.useEffect(() => {
       (async () => {
         try {
@@ -13557,7 +13749,7 @@ const hb = () =>
               b.jsx("p", {
                 className:
                   "text-xs text-zyhuka-muted font-mono tracking-widest uppercase",
-                children: "Direct Endpoint Execution Environment",
+                children: "Eksekusi endpoint langsung dari browser",
               }),
             ],
           }),
@@ -13587,9 +13779,9 @@ const hb = () =>
                 }),
                 b.jsx("input", {
                   type: "text",
-                  placeholder: "FILTER ENDPOINTS...",
+                  placeholder: "Cari endpoint...",
                   className:
-                    "w-full bg-transparent text-[var(--text-primary)] text-xs font-mono placeholder-gray-700 outline-none h-10 uppercase tracking-widest",
+                    "w-full bg-transparent text-[var(--text-primary)] text-sm font-mono placeholder-gray-700 outline-none h-11",
                   value: i,
                   "aria-label": "Cari endpoint API",
                   onChange: (g) => a(g.target.value),
@@ -13670,14 +13862,16 @@ const hb = () =>
                                       b.jsxs("span", {
                                         className:
                                           "text-[9px] font-mono text-[var(--text-muted)] pr-4",
-                                        children: [h[g].length, " ENDPOINTS"],
+                                        children: [h[g].length, " endpoint"],
                                       }),
                                     ],
                                   }),
                                   b.jsx("div", {
                                     className:
                                       "flex flex-col border border-[var(--border-color)] border-b-0",
-                                    children: h[g].map((p, y) => {
+                                    children: h[g]
+                                      .slice(0, expandedGroups[g] ? h[g].length : 8)
+                                      .map((p, y) => {
                                       var v;
                                       return b.jsx(
                                         MemoEndpoint,
@@ -13696,6 +13890,20 @@ const hb = () =>
                                       );
                                     }),
                                   }),
+                                  h[g].length > 8 &&
+                                    b.jsx("button", {
+                                      type: "button",
+                                      onClick: () =>
+                                        setExpandedGroups((state) => ({
+                                          ...state,
+                                          [g]: !state[g],
+                                        })),
+                                      className:
+                                        "w-full py-2 border border-t-0 border-[var(--border-color)] text-[10px] font-mono uppercase tracking-widest text-[var(--text-muted)] hover:text-zyhuka-red transition-colors",
+                                      children: expandedGroups[g]
+                                        ? "Tampilkan lebih sedikit"
+                                        : `Tampilkan semua ${h[g].length} endpoint`,
+                                    }),
                                 ],
                               },
                               g,

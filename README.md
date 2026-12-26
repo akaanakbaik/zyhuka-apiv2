@@ -1,6 +1,6 @@
 # Zyhuka API v2 Frontend
 
-Frontend dengan branding API ZYHUKA yang mengemas snapshot frontend publik https://app.siputzx.my.id/ pada 5 November 2026. UI kini memakai claymorphism modern dengan tema terang/gelap, tekstur dan animasi baru. Unsur sponsor dihapus dari aplikasi produksi.
+Frontend dengan branding API ZYHUKA yang mengemas snapshot frontend publik https://app.siputzx.my.id/ pada 5 November 2026. Produksi: https://app.zyhuka.my.id (Vercel) + https://api.zyhuka.my.id (VPS). UI kini memakai claymorphism modern dengan tema terang/gelap, tekstur dan animasi baru. Unsur sponsor dihapus dari aplikasi produksi.
 
 ## Menjalankan
 
@@ -17,7 +17,14 @@ Buka http://localhost:3000. Untuk port lain: `npm run dev -- --port 5173`.
 npm ci
 npm run build
 npm test
+npm run qa:browser
 ```
+
+`npm run qa:browser` menjalankan Chromium headless, menelusuri alur utama, dan menulis screenshot serta laporan ke `.qa/`. Untuk memeriksa hasil deploy, jalankan `QA_URL=https://zyhuka-apiv2.vercel.app npm run qa:browser`.
+
+## Panel log web
+
+`src/devlog.js` mencatat klik, navigasi, render, animasi aktif, request jaringan, error konsol, long task, dan layout shift, masing-masing dengan status dan durasi. Panel tertutup secara default dan dibuka lewat tombol **Log** di kiri bawah, `Ctrl+Shift+L`, atau `?log=1`. Untuk pemeriksaan otomatis, gunakan `window.ZYHUKA_LOG.entries()` dan `window.ZYHUKA_LOG.summary()`.
 
 Folder `dist/` merupakan hasil build statis, siap diunggah ke hosting. Setiap route memiliki `index.html` tersendiri; `_redirects` disediakan untuk host yang mendukung SPA fallback.
 
@@ -58,7 +65,7 @@ Untuk menemukan bagian UI di `src/app.js`, cari deklarasi `m1` (header), `w1` (h
 Lihat [AUDIT.md](AUDIT.md) untuk hasil uji interaksi, penghapusan sponsor, dan perbaikan Monitor. Nama tampilan menjadi Zyhuka; alamat layanan asli dipertahankan. Pemeriksaan DOM otomatis sudah mencakup loading, dialog, navigasi, request, clipboard, serta Monitor cold start; ini belum menggantikan uji visual browser.
 
 
-Playground menggunakan API SIPUTZX asli. Monitor menggunakan `wss://api.siputzx.my.id/ws`. Keduanya memerlukan koneksi dan izin CORS/Origin dari layanan tersebut. Ketika katalog online gagal, katalog cadangan lokal dapat dimuat; eksekusi endpoint tetap membutuhkan layanan online. Tidak ada data Monitor palsu yang ditambahkan.
+Playground dan Monitor kini memakai backend Zyhuka sendiri: `https://api.zyhuka.my.id` dan `wss://api.zyhuka.my.id/ws` (lihat `public/config.js`). Frontend produksi ada di https://app.zyhuka.my.id (Vercel), backend di VPS 192.53.168.36 di balik Cloudflare. Detail arsitektur, perintah operasional, backup dan konfigurasi Cloudflare ada di `DEPLOYMENT.md`. Override tanpa deploy ulang lewat `?backend=`, `?spec=`, `?ws=`, `?api=`; memakai `?backend=https://api.siputzx.my.id` mengembalikan katalog referensi lama. Tidak ada data Monitor palsu yang ditambahkan.
 
 Build dan pemeriksaan HTTP memverifikasi lima route, deep link, tipe konten JavaScript, kelengkapan import/aset/font, katalog, serta respons 404/405. Screenshot desktop/mobile referensi telah diperiksa. Pengujian browser pada hasil lokal belum dilakukan karena lingkungan tidak menyediakan `cua_repl.js` yang diwajibkan workflow preview; publikasi juga belum dilakukan karena helper Sites tidak terpasang. Jangan menafsirkan pemeriksaan HTTP sebagai verifikasi visual browser end-to-end.
 

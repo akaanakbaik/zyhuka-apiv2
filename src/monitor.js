@@ -11731,6 +11731,7 @@ const Ck = () => {
     [u, d] = at.useState(null),
     [h, g] = at.useState(!1),
     [p, y] = at.useState(null),
+    [fails, setFails] = at.useState(0),
     v = at.useRef(null),
     _ = at.useRef(null),
     S = at.useRef(null),
@@ -11765,11 +11766,14 @@ const Ck = () => {
       document.title = "System Monitor | API ZYHUKA";
       let disposed = false;
       let retryTimer;
+      let tries = 0;
       const Z = () => {
         if (disposed) return;
         const rt = new WebSocket(window.ZYHUKA_CONFIG.websocketUrl);
         ((v.current = rt),
-          (rt.onopen = () => a("LIVE")),
+          (rt.onopen = () => {
+            (a("LIVE"), setFails(0), (tries = 0));
+          }),
           (rt.onmessage = (ie) => {
             try {
               const se = JSON.parse(ie.data);
@@ -11784,8 +11788,9 @@ const Ck = () => {
           }),
           (rt.onclose = () => {
             if (!disposed) {
-              a("OFFLINE");
-              retryTimer = setTimeout(Z, 3e3);
+              (a("OFFLINE"), setFails((count) => count + 1));
+              tries += 1;
+              retryTimer = setTimeout(Z, Math.min(30000, 3000 * tries));
             }
           }),
           (rt.onerror = () => rt.close()));
@@ -11999,21 +12004,48 @@ const Ck = () => {
   if (!monitorStats)
     return b.jsx("div", {
       className:
-        "fixed inset-0 bg-[var(--bg-primary)] flex items-center justify-center z-10",
-      children: b.jsxs("div", {
-        className: "text-center",
-        children: [
-          b.jsx("div", { className: "spinner mb-8 mx-auto" }),
-          b.jsx("p", {
-            className:
-              "font-mono text-xs text-[var(--text-secondary)] uppercase tracking-widest",
-            children:
-              i === "OFFLINE"
-                ? "Reconnecting..."
-                : "Connecting to WebSocket...",
-          }),
-        ],
-      }),
+        "fixed inset-0 bg-[var(--bg-primary)] flex items-center justify-center z-10 px-6",
+      children:
+        fails >= 3
+          ? b.jsxs("div", {
+              className: "max-w-md text-center",
+              role: "alert",
+              children: [
+                b.jsx("p", {
+                  className:
+                    "font-head text-lg text-[var(--text-primary)] mb-2",
+                  children: "Monitor tidak bisa terhubung",
+                }),
+                b.jsxs("p", {
+                  className:
+                    "text-sm text-[var(--text-secondary)] font-body leading-relaxed mb-5",
+                  children: [
+                    "WebSocket layanan tidak merespons setelah ",
+                    fails,
+                    " percobaan. Data monitor hanya bisa tampil dengan koneksi langsung ke layanan API.",
+                  ],
+                }),
+                b.jsx("button", {
+                  className: "clay-secondary",
+                  onClick: () => window.location.reload(),
+                  children: "Coba lagi",
+                }),
+              ],
+            })
+          : b.jsxs("div", {
+              className: "text-center",
+              children: [
+                b.jsx("div", { className: "spinner mb-8 mx-auto" }),
+                b.jsx("p", {
+                  className:
+                    "font-mono text-xs text-[var(--text-secondary)] uppercase tracking-widest",
+                  children:
+                    i === "OFFLINE"
+                      ? "Reconnecting..."
+                      : "Connecting to WebSocket...",
+                }),
+              ],
+            }),
     });
   return b.jsx("div", {
     className: "min-h-screen bg-[var(--bg-primary)] pt-28 pb-16 px-4",

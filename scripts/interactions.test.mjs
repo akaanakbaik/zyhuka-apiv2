@@ -196,7 +196,7 @@ test("navigation, theme, menus, FAQ, notifications, loading and API console inte
     document.querySelector('[aria-label="Close menu"]').click();
     await tick();
     assert.equal(document.body.style.overflow, "auto");
-    button("Browse Endpoints").click();
+    button("Jelajahi endpoint").click();
     await until(
       () => location.pathname === "/playground" && completeCatalog,
       "playground navigation",
@@ -212,12 +212,12 @@ test("navigation, theme, menus, FAQ, notifications, loading and API console inte
     completeCatalog();
     await until(
       () =>
-        document.querySelector('[placeholder="FILTER ENDPOINTS..."]') &&
+        document.querySelector('[placeholder="Cari endpoint..."]') &&
         !text().includes("Connecting to V2 Server..."),
       "catalog loaded",
     );
     const filter = document.querySelector(
-      '[placeholder="FILTER ENDPOINTS..."]',
+      '[placeholder="Cari endpoint..."]',
     );
     const setInput = (value) => {
       Object.getOwnPropertyDescriptor(
@@ -228,13 +228,28 @@ test("navigation, theme, menus, FAQ, notifications, loading and API console inte
     };
     setInput("zzzz-no-matching-endpoint");
     await tick();
-    assert.ok(!buttons().some((b) => b.textContent.includes("/api/ai/duckai")));
-    setInput("duckai");
+    assert.ok(!buttons().some((b) => b.textContent.includes("/api/tools/base64")));
+    setInput("base64");
     await tick();
-    const endpoint = buttons().find((b) =>
-      b.textContent.includes("/api/ai/duckai"),
+    let endpoint = buttons().find((b) =>
+      b.textContent.includes("/api/tools/base64"),
     );
     assert.ok(endpoint, "search finds endpoint");
+    setInput("komunitas");
+    await until(
+      () => text().includes("/api/1000dongeng"),
+      "community snippet search",
+    );
+    assert.ok(
+      buttons().some((b) => b.textContent.includes("Tampilkan semua")),
+      "large groups stay paginated",
+    );
+    setInput("base64");
+    await tick();
+    endpoint = buttons().find((b) =>
+      b.textContent.includes("/api/tools/base64"),
+    );
+    assert.ok(endpoint, "search restores endpoint");
     endpoint.click();
     await tick();
     assert.ok(button("EXECUTE REQUEST"));

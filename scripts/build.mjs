@@ -13,6 +13,7 @@ export async function build() {
     "app.js",
     "services.js",
     "clay.js",
+    "devlog.js",
     "monitor.js",
     "view-runtime.js",
     "styles.css",

@@ -1,7 +1,13 @@
 # Backend Zyhuka — batch 1
 
-API mandiri untuk VPS Ubuntu, terpisah dari frontend Vercel. Ini bukan proxy ke API referensi. Lima path berikut memiliki implementasi lokal GET dan POST:
+API mandiri untuk VPS Ubuntu, terpisah dari frontend Vercel. Ini bukan proxy ke API referensi. Sebelas path berikut memiliki implementasi lokal GET dan POST:
 
+- `/api/kiyoraai`: scraper Kiyora AI dengan action `chat`, `reset`, `history`, dan `imagine`, plus riwayat per `session_id`.
+- `/api/aio`: downloader universal AllDownloader (scraper JH a.k.a Dhika / Fiony Bot) untuk video atau audio dari URL yang didukung sumber. Wajib mengirim `url`; `format` berisi `video` atau `audio`.
+- `/api/ytdl`: downloader YouTube SaveTube (scraper JH a.k.a Dhika / Fiony Bot) dengan metadata, audio MP3, dan pilihan video 144p sampai 1080p. Wajib mengirim `url`; `quality` opsional, misalnya `720p`.
+- `/api/igdl`: downloader Instagram Snapgram (scraper JH a.k.a Dhika / Fiony Bot) untuk post, reel, TV, stories, atau profil. Wajib mengirim `url`.
+- `/api/mimoai`: scraper Xiaomi MiMo Studio. Butuh `MIMO_COOKIE` berisi header Cookie dengan token `xiaomichatbot_ph`.
+- `/api/tools/tmailcloud`: email sementara TMailCloud (scraper JH a.k.a Dhika / Fiony Bot) dengan mode `domains`, `generate`, `custom`, dan `check`. Wajib mengirim `mode`; `target` untuk username/email dan `domain` untuk mode custom.
 - `/api/tools/base64`: encode/decode UTF-8 dengan validasi Base64.
 - `/api/tools/hash`: SHA-256 dan SHA-512.
 - `/api/tools/uuid`: UUID v4, maksimal 10 per request.
@@ -9,6 +15,24 @@ API mandiri untuk VPS Ubuntu, terpisah dari frontend Vercel. Ini bukan proxy ke 
 - `/api/system/info`: informasi proses API.
 
 Endpoint lain dalam inventaris lama belum tersedia. Katalog `/api/openapi.json` menampilkan hanya handler di atas. `/healthz` memeriksa proses; `/readyz` memeriksa PostgreSQL. `/ws` mengirim kontrak Monitor frontend setiap dua detik, berdasarkan metrik API ini sendiri.
+
+## Monitoring real-time
+
+Semua angka berasal dari request nyata yang masuk ke proses ini. Tidak ada data contoh, tidak ada IP/UA/query yang disimpan.
+
+- **WebSocket `/ws`**: frame `{type:"stats"}` sesuai kontrak frontend, dikirim tiap `MONITOR_SOCKET_MS` (default 2000, batas 250 sampai 30000). Client boleh mengirim `ping` dan menerima `{type:"pong"}`; server juga mem-ping tiap `MONITOR_HEARTBEAT_MS` (default 15000) dan memutus socket mati. Batas client: `MONITOR_MAX_WS_CLIENTS` (default 25).
+- **HTTP API** (fleksibel, tanpa socket terbuka, semua `Cache-Control: no-store`):
+  - `GET /api/monitor/snapshot` - frame lengkap yang sama dengan `/ws`.
+  - `GET /api/monitor/health` - node, database, uptime, koneksi aktif.
+  - `GET /api/monitor/endpoints?q=&sort=requests|errors|latency|success_rate&order=asc|desc&min_requests=&limit=&offset=` - katalog endpoint dengan filter, urutan, dan pagination.
+  - `GET /api/monitor/recent?limit=1..200` - request terakhir (memori, dilengkapi dari tabel `request_events` bila kurang).
+  - `GET /api/monitor/history?days=1..90` - riwayat harian request dan error.
+  - `GET /api/monitor/traffic` - bucket status, jumlah per method, hit per endpoint, per-jam 24 jam.
+- **Metrik terukur**: latensi p50/p95/p99 (ring buffer, bukan rata-rata saja), EWMA per endpoint, rata-rata per endpoint, laju request per menit (60 dan 300 detik terakhir), request aktif saat ini dan puncaknya, hit per method (GET/POST/OTHER), bucket 2xx sampai 5xx.
+- **Redis (opsional, `REDIS_URL`)**: cache panas 200 event request terakhir untuk `/api/monitor/recent`, tahan restart API. Kalau Redis mati, API tetap jalan dari memori + PostgreSQL; statusnya muncul di `monitoring.cache`.
+- **PostgreSQL (migrasi v2)**: checkpoint agregat tiap `MONITOR_FLUSH_MS` (default 10 detik) ke `runtime_checkpoint`, dan event request (waktu, method, endpoint, status, latensi) ke `request_events` dengan retensi 7 hari. Counter total selamat dari restart karena checkpoint dimuat saat start.
+- **Konfigurasi lewat env**: lihat `.env.example`. Semua nilai dibatasi rentang amannya di kode.
+- **Dev tanpa DB**: `ALLOW_MEMORY_STORE=1` menjalankan store in-memory (data hilang saat restart). Jangan dipakai untuk produksi.
 
 ## Isolasi pada VPS
 

@@ -22,20 +22,41 @@ services:
     cpus: 1.0
     pids_limit: 128
     logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?redis password required}", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru", "--appendonly", "no", "--save", ""]
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?redis password required}
+    mem_limit: 192m
+    pids_limit: 64
+    logging: { driver: json-file, options: { max-size: "5m", max-file: "2" } }
   api:
     build: .
     restart: unless-stopped
     depends_on:
       db: { condition: service_healthy }
+      redis: { condition: service_healthy }
     environment:
       DATABASE_URL: postgres://zyhuka_app:${DB_APP_PASSWORD}@db:5432/zyhuka
-      PUBLIC_ORIGIN: https://zyhukav2.akaa.dev
-      CORS_ORIGINS: https://zyhuka-apiv2.vercel.app
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      PUBLIC_ORIGIN: https://api.zyhuka.my.id
+      CORS_ORIGINS: https://app.zyhuka.my.id,https://zyhuka.my.id,https://www.zyhuka.my.id,https://zyhuka-apiv2.vercel.app,https://zyhukav2.akaa.dev
       TRUST_PROXY: private
+      SNIPPET_CONCURRENCY: "3"
+      SNIPPET_TIMEOUT_MS: "25000"
+      SNIPPET_RATE_MAX: "${SNIPPET_RATE_MAX:-30}"
+      MIMO_COOKIE: "${MIMO_COOKIE:-}"
     ports: ["127.0.0.1:3100:3100"]
     networks: [database, egress]
     read_only: true
-    tmpfs: ["/tmp:size=16m,mode=1777"]
+    tmpfs: ["/tmp:size=96m,mode=1777"]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 512m

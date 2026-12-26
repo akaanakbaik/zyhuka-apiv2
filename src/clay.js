@@ -2,31 +2,6 @@ import { b as React } from "./vendor-DHMKXF-P.js";
 const h = React.createElement;
 
 export function ClayHero({ setPage }) {
-  const heroRef = React.useRef(null);
-  React.useEffect(() => {
-    let visible = true;
-    const update = () => {
-      if (heroRef.current)
-        heroRef.current.dataset.motion =
-          visible && !document.hidden ? "running" : "paused";
-    };
-    const observer = window.IntersectionObserver
-      ? new window.IntersectionObserver(
-          (entries) => {
-            visible = entries[0]?.isIntersecting ?? true;
-            update();
-          },
-          { threshold: 0.05 },
-        )
-      : null;
-    if (heroRef.current) observer?.observe(heroRef.current);
-    document.addEventListener("visibilitychange", update);
-    update();
-    return () => {
-      observer?.disconnect();
-      document.removeEventListener("visibilitychange", update);
-    };
-  }, []);
   const [tab, setTab] = React.useState("response");
   const [copied, setCopied] = React.useState(false);
   const [notice, setNotice] = React.useState("");
@@ -35,7 +10,7 @@ export function ClayHero({ setPage }) {
   const code =
     tab === "response"
       ? '{\n  "success": true,\n  "message": "Hello, possibilities.",\n  "ready_to_build": true\n}'
-      : 'fetch("https://api.siputzx.my.id/api/ai/duckai?prompt=Hello")\n  .then(res => res.json())\n  .then(data => console.log(data));';
+      : 'fetch("https://api.zyhuka.my.id/api/tools/uuid")\n  .then(res => res.json())\n  .then(data => console.log(data));';
   async function copy() {
     try {
       await navigator.clipboard.writeText(code);
@@ -55,7 +30,7 @@ export function ClayHero({ setPage }) {
   }
   return h(
     "header",
-    { className: "clay-hero", "aria-label": "Hero banner", ref: heroRef },
+    { className: "clay-hero", "aria-label": "Hero banner" },
     h(
       "div",
       { className: "clay-hero-grid" },
@@ -66,7 +41,7 @@ export function ClayHero({ setPage }) {
           "span",
           { className: "clay-eyebrow" },
           h("span", { className: "clay-dot", "aria-hidden": true }),
-          "A LITTLE SOFTER. A LOT POSSIBLE.",
+          "A little softer, a lot possible.",
         ),
         h(
           "h1",
@@ -80,7 +55,7 @@ export function ClayHero({ setPage }) {
         h(
           "p",
           { className: "clay-intro" },
-          "Ide besar, mulai dari request kecil. Jelajahi API gratis untuk AI, pencarian, dan kreativitas—langsung dari playground, tanpa registrasi.",
+          "Ide besar sering mulai dari satu request. Jelajahi API gratis untuk AI, pencarian, dan kreativitas langsung dari playground, tanpa registrasi.",
         ),
         h(
           "div",
@@ -88,22 +63,35 @@ export function ClayHero({ setPage }) {
           h(
             "button",
             { className: "clay-primary", onClick: () => setPage("playground") },
-            "Browse Endpoints",
-            h("span", { "aria-hidden": true }, "↗"),
+            "Jelajahi endpoint",
           ),
           h(
             "button",
             { className: "clay-secondary", onClick: () => setPage("monitor") },
-            "Lihat Monitor",
-            h("span", { "aria-hidden": true }, "↗"),
+            "Lihat monitor",
           ),
         ),
         h(
           "div",
           { className: "clay-benefits" },
-          h("span", null, "✦ Gratis digunakan"),
-          h("span", null, "✦ Tanpa API key"),
-          h("span", null, "✦ Siap bereksperimen"),
+          h(
+            "span",
+            null,
+            h("span", { className: "clay-dot", "aria-hidden": true }),
+            "Gratis digunakan",
+          ),
+          h(
+            "span",
+            null,
+            h("span", { className: "clay-dot", "aria-hidden": true }),
+            "Tanpa API key",
+          ),
+          h(
+            "span",
+            null,
+            h("span", { className: "clay-dot", "aria-hidden": true }),
+            "Siap bereksperimen",
+          ),
         ),
       ),
       h(
